@@ -4,48 +4,48 @@
 
 @layer base {
   :root {
-    --background: 210 33% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 226 71% 51%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 214 32% 94%;
-    --secondary-foreground: 222 47% 14%;
-    --muted: 214 32% 94%;
-    --muted-foreground: 215 16% 45%;
-    --accent: 214 32% 93%;
-    --accent-foreground: 222 47% 14%;
-    --destructive: 0 84% 55%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214 25% 88%;
-    --input: 214 25% 88%;
-    --ring: 226 71% 51%;
-    --radius: 0.75rem;
+    --background: 38 48% 96%;
+    --foreground: 24 38% 15%;
+    --card: 40 56% 99%;
+    --card-foreground: 24 38% 15%;
+    --popover: 40 56% 99%;
+    --popover-foreground: 24 38% 15%;
+    --primary: 25 68% 38%;
+    --primary-foreground: 38 55% 97%;
+    --secondary: 36 40% 90%;
+    --secondary-foreground: 24 36% 18%;
+    --muted: 36 32% 91%;
+    --muted-foreground: 25 20% 42%;
+    --accent: 35 58% 87%;
+    --accent-foreground: 24 38% 16%;
+    --destructive: 6 72% 48%;
+    --destructive-foreground: 38 55% 97%;
+    --border: 34 28% 83%;
+    --input: 34 28% 83%;
+    --ring: 25 68% 38%;
+    --radius: 0.95rem;
   }
 
   .dark {
-    --background: 224 44% 7%;
-    --foreground: 210 40% 96%;
-    --card: 223 39% 11%;
-    --card-foreground: 210 40% 96%;
-    --popover: 223 39% 11%;
-    --popover-foreground: 210 40% 96%;
-    --primary: 221 83% 62%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 222 32% 17%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 222 32% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 222 32% 18%;
-    --accent-foreground: 210 40% 96%;
-    --destructive: 0 68% 50%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 222 28% 20%;
-    --input: 222 28% 20%;
-    --ring: 221 83% 62%;
+    --background: 24 28% 10%;
+    --foreground: 36 38% 93%;
+    --card: 24 24% 14%;
+    --card-foreground: 36 38% 93%;
+    --popover: 24 24% 14%;
+    --popover-foreground: 36 38% 93%;
+    --primary: 32 72% 58%;
+    --primary-foreground: 24 35% 12%;
+    --secondary: 25 22% 20%;
+    --secondary-foreground: 36 38% 93%;
+    --muted: 25 20% 20%;
+    --muted-foreground: 32 20% 68%;
+    --accent: 28 28% 23%;
+    --accent-foreground: 36 38% 94%;
+    --destructive: 4 68% 52%;
+    --destructive-foreground: 36 38% 96%;
+    --border: 25 20% 24%;
+    --input: 25 20% 24%;
+    --ring: 32 72% 58%;
   }
 }
 
@@ -53,7 +53,41 @@
   * {
     @apply border-border;
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-background text-foreground antialiased;
+    background-image:
+      radial-gradient(at 12% 10%, hsla(34, 78%, 85%, 0.45) 0px, transparent 48%),
+      radial-gradient(at 88% 18%, hsla(25, 70%, 82%, 0.35) 0px, transparent 45%),
+      radial-gradient(at 50% 92%, hsla(40, 75%, 88%, 0.5) 0px, transparent 52%);
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(at 15% 12%, hsla(28, 45%, 22%, 0.45) 0px, transparent 50%),
+      radial-gradient(at 85% 20%, hsla(20, 42%, 18%, 0.4) 0px, transparent 48%);
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display), Georgia, serif;
+  }
+}
+
+@layer utilities {
+  .liquid-glass {
+    background: linear-gradient(
+      135deg,
+      hsla(40, 65%, 99%, 0.86),
+      hsla(35, 50%, 94%, 0.72)
+    );
+    backdrop-filter: blur(12px);
+  }
+  .dark .liquid-glass {
+    background: linear-gradient(
+      135deg,
+      hsla(24, 26%, 16%, 0.88),
+      hsla(24, 22%, 12%, 0.78)
+    );
   }
 }

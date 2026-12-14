@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useTheme } from "@/components/ThemeProvider";
+import { ParticleBackground } from "@/components/ParticleBackground";
+import { LiquidIcon } from "@/components/LiquidIcon";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -48,12 +50,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 border-b px-5 py-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-          <GraduationCap className="h-5 w-5" />
-        </div>
+      <div className="flex items-center gap-3 border-b border-border/70 px-5 py-4">
+        <LiquidIcon icon={GraduationCap} size="sm" variant="caramel" />
         <div>
-          <span className="text-base font-bold tracking-tight">PathPilot AI</span>
+          <span className="font-display text-base font-bold tracking-tight">PathPilot AI</span>
           <p className="text-[11px] text-muted-foreground">Admission → Career</p>
         </div>
       </div>
@@ -68,10 +68,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               onClick={() => setMobileOpen(false)}
               className={cn(
-                "flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
                 active
                   ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  : "text-muted-foreground hover:translate-x-1 hover:bg-accent/80 hover:text-foreground"
               )}
             >
               <span className="flex items-center gap-2.5 truncate">
@@ -131,9 +131,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground">
+    <div className="relative min-h-screen flex bg-background text-foreground">
+      <ParticleBackground />
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-[272px] lg:flex-col lg:fixed lg:inset-y-0 border-r bg-card">
+      <aside className="hidden lg:flex lg:w-[272px] lg:flex-col lg:fixed lg:inset-y-0 z-20 border-r border-border/70 liquid-glass">
         <SidebarContent />
       </aside>
 
@@ -158,8 +159,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col lg:pl-[272px] min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-card/85 px-4 sm:px-6 backdrop-blur-md">
+      <div className="relative z-10 flex-1 flex flex-col lg:pl-[272px] min-w-0">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/70 liquid-glass px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
