@@ -1,0 +1,92 @@
+{
+  "college_name": "SVC Institute of Technology & Management (SVCITM)",
+  "tagline": "Empowering Future Innovators from Campus to Career",
+  "location": "Knowledge Park, Bengaluru, Karnataka 560064",
+  "accreditation": "NAAC A+ Grade, NBA Accredited Engineering Programs, AICTE Approved, Autonomous University Affiliation",
+  "suggested_questions": [
+    "What B.Tech programs are offered and what are the annual fees?",
+    "What is the eligibility criteria for B.Tech Computer Science and AI?",
+    "When are the admission deadlines for the 2026 academic intake?",
+    "What scholarships and financial aid options are available?",
+    "Tell me about campus hostels, labs, and placement records."
+  ],
+  "entries": [
+    {
+      "id": "kb-overview",
+      "category": "Overview",
+      "title": "About SVC Institute of Technology & Management",
+      "keywords": ["college", "svcitm", "overview", "accreditation", "naac", "location", "campus", "ranking"],
+      "content": "SVC Institute of Technology & Management (SVCITM) is a premier NAAC A+ and NBA-accredited autonomous engineering and management institution located in Knowledge Park, Bengaluru. Established in 2004, the 42-acre green campus hosts 4,800+ students across undergraduate and postgraduate programs with strong industry partnerships in AI, Cloud Computing, Semiconductor Design, and FinTech."
+    },
+    {
+      "id": "kb-btech-courses",
+      "category": "Courses & Fees",
+      "title": "Undergraduate B.Tech Programs and Annual Tuition Fees",
+      "keywords": ["btech", "courses", "programs", "cse", "ai", "ml", "ece", "fees", "tuition", "seats", "duration"],
+      "content": "SVCITM offers 4-year full-time B.Tech degrees: (1) B.Tech Computer Science & Engineering (CSE) — 240 seats, Rs. 1,85,000/year; (2) B.Tech Artificial Intelligence & Machine Learning (AI & ML) — 120 seats, Rs. 1,95,000/year; (3) B.Tech Data Science & Engineering — 120 seats, Rs. 1,90,000/year; (4) B.Tech Electronics & Communication Engineering (ECE) — 120 seats, Rs. 1,65,000/year; (5) B.Tech Mechanical & Robotics Engineering — 60 seats, Rs. 1,50,000/year. One-time admission & registration fee is Rs. 15,000."
+    },
+    {
+      "id": "kb-pg-courses",
+      "category": "Courses & Fees",
+      "title": "Postgraduate M.Tech, MCA & MBA Programs",
+      "keywords": ["mtech", "mba", "mca", "postgraduate", "masters", "fees", "duration"],
+      "content": "Postgraduate programs (2-year full-time): (1) M.Tech in AI & Distributed Systems — Rs. 1,40,000/year (30 seats); (2) M.Tech in VLSI & Embedded Systems — Rs. 1,35,000/year (30 seats); (3) Master of Computer Applications (MCA) — Rs. 1,25,000/year (60 seats); (4) MBA in Technology & Analytics Management — Rs. 1,75,000/year (120 seats)."
+    },
+    {
+      "id": "kb-eligibility",
+      "category": "Eligibility",
+      "title": "Admission Eligibility Criteria (UG & PG)",
+      "keywords": ["eligibility", "criteria", "marks", "percentage", "jee", "kcet", "comedk", "gate", "cat", "lateral"],
+      "content": "For B.Tech admission: Candidates must have passed 10+2 (or equivalent) with Physics, Mathematics, and Chemistry/Computer Science with a minimum of 60% aggregate marks (55% for reserved categories) and a valid rank in JEE Main, KCET, COMEDK, or the SVC-SAT Entrance Test. Lateral entry into 2nd year B.Tech is available for 3-year Engineering Diploma holders with >=60% aggregate. For M.Tech: B.E./B.Tech with >=60% and valid GATE or PGCET score. For MBA/MCA: Bachelor's degree with >=55% aggregate and valid CAT/MAT/KMAT/PGCET score."
+    },
+    {
+      "id": "kb-deadlines",
+      "category": "Deadlines",
+      "title": "2026 Admission Timeline and Application Deadlines",
+      "keywords": ["deadline", "date", "timeline", "last date", "application", "counseling", "exam", "semester", "intake"],
+      "content": "2026 Academic Intake Schedule: Early Bird Applications close on March 31, 2026 (waives the Rs. 1,200 application fee). Regular Application Deadline is May 25, 2026. SVC-SAT Entrance Exam is held on June 5, 2026. Merit List & Round 1 Counseling run June 15-22, 2026. Final Document Verification & Seat Lock deadline is July 10, 2026. Orientation and Fall Classes begin August 3, 2026."
+    },
+    {
+      "id": "kb-scholarships",
+      "category": "Scholarships & Fees",
+      "title": "Merit Scholarships and Financial Aid",
+      "keywords": ["scholarship", "financial aid", "waiver", "discount", "merit", "loan", "fee waiver"],
+      "content": "SVCITM awards up to 100% tuition waivers under the Merit Excellence Scheme: JEE Main Top 2% or >95% in 10+2 PCM receives 100% tuition waiver; >90% in 10+2 or SVC-SAT Top 50 ranks receives 50% tuition waiver; >85% receives 25% tuition waiver. Need-based financial aid covers up to 40% tuition for families with annual income below Rs. 5,00,000. Education loan desk assists with SBI and HDFC Credila fast-track approvals."
+    },
+    {
+      "id": "kb-hostel",
+      "category": "Campus Facilities",
+      "title": "Hostel, Dining, and Residential Facilities",
+      "keywords": ["hostel", "accommodation", "room", "mess", "food", "wifi", "laundry", "hostel fee"],
+      "content": "On-campus separate hostels for men and women accommodate 2,200 students with 24/7 security, biometric entry, high-speed 1 Gbps Wi-Fi, study lounges, and laundry service. Annual Hostel + Mess Fees: Twin-sharing Non-AC room is Rs. 95,000/year; Twin-sharing AC room is Rs. 1,28,000/year; Single-occupancy AC room is Rs. 1,55,000/year. Hygienic multi-cuisine dining halls serve nutritious breakfast, lunch, evening snacks, and dinner."
+    },
+    {
+      "id": "kb-labs-library",
+      "category": "Campus Facilities",
+      "title": "Labs, Central Library, and Innovation Centers",
+      "keywords": ["lab", "library", "gpu", "ai lab", "robotics", "innovation", "incubation", "facilities", "makerspace"],
+      "content": "Academic infrastructure includes an NVIDIA DGX AI & Deep Learning Lab, Cloud & Cybersecurity Range, VLSI Cadence Lab, Robotics & Drone Makerspace, and a 24/7 Digital Central Library housing 95,000+ print volumes and IEEE/ACM/Springer subscriptions. The SVC Incubation Hub provides Rs. 5 Lakh seed grants and cloud credits for student startups."
+    },
+    {
+      "id": "kb-placements",
+      "category": "Placements & Career",
+      "title": "Placements, Internships, and Top Recruiters",
+      "keywords": ["placement", "package", "salary", "ctc", "recruiter", "company", "internship", "career"],
+      "content": "In the 2025 placement cycle, 94.2% of eligible graduating students were placed across 210+ recruiting companies. Highest domestic package was Rs. 44 LPA, average B.Tech CSE/AI package was Rs. 11.4 LPA, and overall campus median package was Rs. 8.2 LPA. Top recruiters include Google, Microsoft, Amazon, NVIDIA, Razorpay, Atlassian, Deloitte, TCS Digital, and Mercedes-Benz R&D. Mandatory 6-month industry internship is integrated into Semester 8."
+    },
+    {
+      "id": "kb-sports-transport",
+      "category": "Campus Facilities",
+      "title": "Sports, Health Center, and Campus Transport",
+      "keywords": ["sports", "gym", "cricket", "basketball", "medical", "bus", "shuttle", "transport"],
+      "content": "Campus life includes an indoor badminton and basketball arena, cricket & football ground, Olympic-size swimming pool, fully equipped fitness center, and a 24/7 campus medical clinic with ambulance support. A fleet of 32 GPS-tracked AC shuttle buses connects all major Bengaluru metro stations and residential corridors (Transport fee: Rs. 24,000/year)."
+    },
+    {
+      "id": "kb-contact",
+      "category": "Admissions Office",
+      "title": "Admissions Contact & Campus Visit Hours",
+      "keywords": ["contact", "phone", "email", "address", "visit", "office", "counselor", "helpdesk"],
+      "content": "Admissions Office is open Monday to Saturday, 9:00 AM to 5:30 PM IST at Admin Block Ground Floor, SVCITM Knowledge Park, Bengaluru. Email: admissions@svcitm.edu.in | Toll-Free Helpline: +91-80-4123-8900. Guided campus tours are conducted every Wednesday and Saturday at 11:00 AM."
+    }
+  ]
+}
