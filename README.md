@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧭 PathPilot AI
+#  PathPilot
 
 ### From *"Can I get admission?"* to *"I'm ready for the job."*
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 💡 The Idea
+##  The Idea
 
 Most education tools solve one slice of a student's journey: admissions here, grades there, resumes somewhere else. **PathPilot AI connects them all.**
 
@@ -20,7 +20,7 @@ Every module reads from and writes back to a **Unified Student Profile**, so wha
 
 ---
 
-## 🗺️ The Student Journey
+##  The Student Journey
 
 | Step | Module | Route | What it does |
 |:---:|---|---|---|
@@ -34,7 +34,7 @@ Every module reads from and writes back to a **Unified Student Profile**, so wha
 
 ---
 
-## 🎯 Career Readiness Score
+##  Career Readiness Score
 
 Four equally weighted pillars feed one live score (0–100%):
 
@@ -49,7 +49,7 @@ Four equally weighted pillars feed one live score (0–100%):
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,7 @@ flowchart LR
 
 ---
 
-## ✨ Feature Deep Dive
+##  Feature Deep Dive
 
 <details>
 <summary><b>🎓 AI Admission Assistant</b></summary>
@@ -130,7 +130,7 @@ flowchart LR
 
 ---
 
-## 🧰 Tech Stack
+##  Tech Stack
 
 | Layer | Technologies |
 |---|---|
@@ -143,7 +143,7 @@ flowchart LR
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### 1. Configure environment variables
 
@@ -205,7 +205,7 @@ cd backend
 
 ---
 
-## 🔑 Demo Credentials
+##  Demo Credentials
 
 | Role | Email | Password | Highlights |
 |---|---|---|---|
@@ -216,7 +216,7 @@ cd backend
 
 ---
 
-## 📚 Documentation & Screenshots
+##  Documentation & Screenshots
 
 Full project documentation (12 report sections) lives in [`docs/`](https://github.com/Gurushunth/pathpilot-ai/blob/main/docs), from [01 · Project Overview](https://github.com/Gurushunth/pathpilot-ai/blob/main/docs/01-project-overview.md) to [12 · Future Enhancements](https://github.com/Gurushunth/pathpilot-ai/blob/main/docs/12-future-enhancements.md).
 
