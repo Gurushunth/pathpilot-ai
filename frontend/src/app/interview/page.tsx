@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, Loader2, MessageSquareCode, Play, Send } from "lucide-react";
+import { Award, CheckCircle2, Loader2, MessageSquareCode, Mic, MicOff, Play, Send, Volume2 } from "lucide-react";
 import { apiFetch, StudentProfileOut } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useToast } from "@/components/ToastProvider";
@@ -58,6 +58,54 @@ export default function InterviewPage() {
   const [answer, setAnswer] = useState("");
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [listening, setListening] = useState(false);
+
+  const speakQuestion = (text: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      toast({ title: "Text-to-speech not supported in this browser", variant: "info" });
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 1.0;
+    window.speechSynthesis.speak(utter);
+  };
+
+  const toggleVoiceInput = () => {
+    if (typeof window === "undefined") return;
+    const SpeechRec =
+      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
+        .SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+
+    if (!SpeechRec) {
+      toast({
+        title: "Voice dictation unavailable",
+        description: "Your browser does not support Web SpeechRecognition. Please type your answer.",
+        variant: "info",
+      });
+      return;
+    }
+
+    const recognition = new SpeechRec() as {
+      lang: string;
+      interimResults: boolean;
+      onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+      onerror: () => void;
+      onend: () => void;
+      start: () => void;
+    };
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    setListening(true);
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript || "";
+      setAnswer((prev) => (prev ? `${prev} ${transcript}` : transcript));
+    };
+    recognition.onerror = () => setListening(false);
+    recognition.onend = () => setListening(false);
+    recognition.start();
+  };
 
   useEffect(() => {
     apiFetch<{ careers: { id: string; title: string }[] }>("/api/careers/catalog")
@@ -295,13 +343,25 @@ export default function InterviewPage() {
             {currentQuestion && (
               <Card className="border-primary/40">
                 <CardHeader>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <Badge variant="default">
                       Question {currentQuestion.index + 1} • {currentQuestion.category}
                     </Badge>
-                    <span className="text-xs text-muted-foreground">
-                      {active.target_role} ({active.difficulty})
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => speakQuestion(currentQuestion.question)}
+                        title="Read question aloud"
+                      >
+                        <Volume2 className="h-3.5 w-3.5" />
+                        Speak
+                      </Button>
+                      <span className="text-xs text-muted-foreground hidden sm:inline">
+                        {active.target_role} ({active.difficulty})
+                      </span>
+                    </div>
                   </div>
                   <CardTitle className="text-lg pt-2">{currentQuestion.question}</CardTitle>
                 </CardHeader>
@@ -309,15 +369,26 @@ export default function InterviewPage() {
                   <form onSubmit={submitAnswer} className="space-y-3">
                     <Textarea
                       rows={4}
-                      placeholder="Write a structured answer (aim for context, technical approach, trade-offs, and outcome)..."
+                      placeholder="Write or dictate a structured answer (aim for context, technical approach, trade-offs, and outcome)..."
                       value={answer}
                       onChange={(e) => setAnswer(e.target.value)}
                       disabled={submitting}
                     />
-                    <Button type="submit" disabled={submitting || answer.trim().length < 5}>
-                      {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                      Submit Answer
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="submit" disabled={submitting || answer.trim().length < 5}>
+                        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                        Submit Answer
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={listening ? "destructive" : "outline"}
+                        onClick={toggleVoiceInput}
+                        disabled={submitting}
+                      >
+                        {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                        {listening ? "Listening..." : "Voice Answer"}
+                      </Button>
+                    </div>
                   </form>
                 </CardContent>
               </Card>

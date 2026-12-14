@@ -197,17 +197,22 @@ def _compute_ats_score(
 
 class ResumeAnalyzerService:
     async def analyze_upload(
-        self, file: UploadFile, target_role: str
+        self, file: UploadFile, target_role: str, job_description: str = ""
     ) -> ResumeAnalysisResponse:
         content = await file.read()
         return self.analyze_bytes(
             filename=file.filename or "resume.pdf",
             content=content,
             target_role=target_role,
+            job_description=job_description,
         )
 
     def analyze_bytes(
-        self, filename: str, content: bytes, target_role: str
+        self,
+        filename: str,
+        content: bytes,
+        target_role: str,
+        job_description: str = "",
     ) -> ResumeAnalysisResponse:
         text = extract_text_from_bytes(filename, content)
         role = (target_role or "AI / Machine Learning Engineer").strip()
@@ -271,6 +276,23 @@ class ResumeAnalyzerService:
             text=text, extracted_skills=merged_skills, target_skills=target_skills
         )
 
+        jd_match_pct = None
+        jd_missing_skills: list[str] = []
+        jd_clean = (job_description or "").strip()
+        if len(jd_clean) >= 20:
+            jd_skills = _extract_skills_deterministic(jd_clean)
+            if jd_skills:
+                merged_lower = {s.lower() for s in merged_skills}
+                jd_matched = [s for s in jd_skills if s.lower() in merged_lower]
+                jd_missing_skills = [s for s in jd_skills if s.lower() not in merged_lower]
+                jd_match_pct = round((len(jd_matched) / len(jd_skills)) * 100.0, 1)
+            else:
+                # Fallback token overlap if JD has no exact skill dictionary hits
+                jd_words = {w.lower() for w in re.findall(r"[a-zA-Z]{4,}", jd_clean)}
+                res_words = {w.lower() for w in re.findall(r"[a-zA-Z]{4,}", text)}
+                if jd_words:
+                    jd_match_pct = round(min(100.0, (len(jd_words & res_words) / len(jd_words)) * 140.0), 1)
+
         return ResumeAnalysisResponse(
             filename=filename,
             ats_score=ats_score,
@@ -284,6 +306,8 @@ class ResumeAnalyzerService:
             experience=llm_out.experience or det_exp,
             bullet_rewrites=llm_out.bullet_rewrites[:3],
             summary_feedback=llm_out.summary_feedback,
+            jd_match_pct=jd_match_pct,
+            jd_missing_skills=jd_missing_skills,
             saved_to_profile=False,
             llm_used=llm_used,
         )

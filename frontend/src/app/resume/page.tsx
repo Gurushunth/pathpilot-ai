@@ -9,6 +9,7 @@ import { useToast } from "@/components/ToastProvider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 
 interface ResumeResult {
@@ -29,6 +30,8 @@ interface ResumeResult {
   experience: string[];
   bullet_rewrites: { original: string; improved: string; reason: string }[];
   summary_feedback: string;
+  jd_match_pct?: number | null;
+  jd_missing_skills?: string[];
   saved_to_profile: boolean;
   llm_used: string;
 }
@@ -39,6 +42,7 @@ export default function ResumeAnalyzerPage() {
 
   const [roles, setRoles] = useState<{ id: string; title: string }[]>([]);
   const [targetRole, setTargetRole] = useState("AI / Machine Learning Engineer");
+  const [jobDescription, setJobDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<ResumeResult | null>(null);
@@ -60,6 +64,7 @@ export default function ResumeAnalyzerPage() {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("target_role", targetRole);
+      fd.append("job_description", jobDescription);
       fd.append("save_to_profile", "true");
 
       const res = await apiFetch<ResumeResult>("/api/resume/analyze", {
@@ -88,6 +93,7 @@ export default function ResumeAnalyzerPage() {
     try {
       const fd = new FormData();
       fd.append("target_role", targetRole);
+      fd.append("job_description", jobDescription);
       fd.append("save_to_profile", "true");
       const res = await apiFetch<ResumeResult>("/api/resume/analyze-sample", {
         method: "POST",
@@ -195,6 +201,18 @@ export default function ResumeAnalyzerPage() {
                 Sample
               </Button>
             </div>
+
+            <div className="md:col-span-12 space-y-1.5">
+              <label className="text-xs font-medium">
+                Job Description Matcher (Optional — paste a real job/internship JD to check alignment)
+              </label>
+              <Textarea
+                rows={2}
+                placeholder="Paste a target job description here (e.g., Looking for Python, PyTorch, SQL, Docker, FastAPI...)..."
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+              />
+            </div>
           </form>
         </CardContent>
       </Card>
@@ -256,6 +274,35 @@ export default function ResumeAnalyzerPage() {
             </Card>
           </div>
 
+          {typeof result.jd_match_pct === "number" && (
+            <Card className="border-primary/30 bg-primary/5">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base">Job Description Match Score</CardTitle>
+                  <Badge variant="default" className="text-sm">
+                    {result.jd_match_pct}% Match
+                  </Badge>
+                </div>
+                <CardDescription>
+                  Comparison against the pasted job description.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Progress value={result.jd_match_pct} />
+                {result.jd_missing_skills && result.jd_missing_skills.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-xs font-medium text-muted-foreground">Missing from JD:</span>
+                    {result.jd_missing_skills.map((s) => (
+                      <Badge key={s} variant="warning">
+                        + {s}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           {/* Skills Match & Gaps */}
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
@@ -303,6 +350,35 @@ export default function ResumeAnalyzerPage() {
               </CardContent>
             </Card>
           </div>
+
+          {typeof result.jd_match_pct === "number" && (
+            <Card className="border-primary/30 bg-primary/5">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base">Job Description Match Score</CardTitle>
+                  <Badge variant="default" className="text-sm">
+                    {result.jd_match_pct}% Match
+                  </Badge>
+                </div>
+                <CardDescription>
+                  Comparison against the pasted job description.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Progress value={result.jd_match_pct} />
+                {result.jd_missing_skills && result.jd_missing_skills.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-xs font-medium text-muted-foreground">Missing from JD:</span>
+                    {result.jd_missing_skills.map((s) => (
+                      <Badge key={s} variant="warning">
+                        + {s}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Bullet Point Rewrites */}
           <Card>

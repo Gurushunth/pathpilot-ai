@@ -54,6 +54,8 @@ class StudentProfile(Base):
 
     interests = Column(JSON, nullable=False, default=list)
     skills = Column(JSON, nullable=False, default=list)
+    verified_skills = Column(JSON, nullable=False, default=list)
+    github_username = Column(String(128), nullable=True)
     target_career = Column(String(255), nullable=True)
 
     resume_filename = Column(String(255), nullable=True)
@@ -154,3 +156,26 @@ class InterviewSession(Base):
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
     student = relationship("StudentProfile", back_populates="interview_sessions")
+
+
+class AdvisorNudge(Base):
+    __tablename__ = "advisor_nudges"
+
+    id = Column(Integer, primary_key=True, index=True)
+    student_id = Column(Integer, ForeignKey("student_profiles.id"), nullable=False)
+    message = Column(Text, nullable=False)
+    sender_name = Column(String(255), nullable=False, default="Academic Advisor")
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class PlacementDrive(Base):
+    __tablename__ = "placement_drives"
+
+    id = Column(Integer, primary_key=True, index=True)
+    company = Column(String(255), nullable=False)
+    role = Column(String(255), nullable=False)
+    min_cgpa = Column(Float, nullable=False, default=6.5)
+    min_readiness = Column(Float, nullable=False, default=50.0)
+    required_skills = Column(JSON, nullable=False, default=list)
+    package_lpa = Column(String(64), nullable=False, default="8 - 14 LPA")
+    created_at = Column(DateTime(timezone=True), default=utcnow)

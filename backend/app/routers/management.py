@@ -9,14 +9,19 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user, get_password_hash, require_admin
 from app.database import get_db
-from app.models import Course, Enrollment, StudentProfile, User
+from app.models import AdvisorNudge, Course, Enrollment, PlacementDrive, StudentProfile, User
 from app.routers.students import serialize_profile
+from app.services.readiness_service import compute_readiness
 from app.schemas import (
     CourseCreate,
     CourseOut,
     EnrollmentCreate,
     EnrollmentOut,
     EnrollmentUpdate,
+    NudgeCreate,
+    NudgeOut,
+    PlacementDriveCreate,
+    PlacementDriveOut,
     StudentCreateAdmin,
     StudentProfileOut,
 )
@@ -397,3 +402,82 @@ async def import_students_csv(
         "updated": updated,
         "errors": errors[:10],
     }
+
+
+@router.post("/nudge", response_model=NudgeOut, status_code=201)
+def send_advisor_nudge(
+    payload: NudgeCreate,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    student = db.query(StudentProfile).filter(StudentProfile.id == payload.student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    nudge = AdvisorNudge(
+        student_id=student.id,
+        message=payload.message.strip(),
+        sender_name=current_user.full_name,
+    )
+    db.add(nudge)
+    db.commit()
+    db.refresh(nudge)
+    return nudge
+
+
+def _serialize_drive(drive: PlacementDrive, students: list[StudentProfile], db: Session) -> PlacementDriveOut:
+    req_lower = [s.lower() for s in (drive.required_skills or [])]
+    eligible: list[str] = []
+    for st in students:
+        st_skills = {s.lower() for s in (st.skills or [])}
+        skills_ok = (
+            sum(1 for r in req_lower if r in st_skills) >= max(1, len(req_lower) // 2)
+            if req_lower
+            else True
+        )
+        readiness = compute_readiness(st, db).overall_score
+        if st.cgpa >= drive.min_cgpa and readiness >= drive.min_readiness and skills_ok:
+            eligible.append(f"{st.user.full_name} ({st.roll_number})")
+
+    return PlacementDriveOut(
+        id=drive.id,
+        company=drive.company,
+        role=drive.role,
+        min_cgpa=drive.min_cgpa,
+        min_readiness=drive.min_readiness,
+        required_skills=drive.required_skills or [],
+        package_lpa=drive.package_lpa,
+        eligible_count=len(eligible),
+        eligible_students=eligible,
+        created_at=drive.created_at,
+    )
+
+
+@router.get("/drives", response_model=list[PlacementDriveOut])
+def list_placement_drives(
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    drives = db.query(PlacementDrive).order_by(PlacementDrive.created_at.desc()).all()
+    students = db.query(StudentProfile).all()
+    return [_serialize_drive(d, students, db) for d in drives]
+
+
+@router.post("/drives", response_model=PlacementDriveOut, status_code=201)
+def create_placement_drive(
+    payload: PlacementDriveCreate,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    drive = PlacementDrive(
+        company=payload.company.strip(),
+        role=payload.role.strip(),
+        min_cgpa=payload.min_cgpa,
+        min_readiness=payload.min_readiness,
+        required_skills=[s.strip() for s in payload.required_skills if s.strip()],
+        package_lpa=payload.package_lpa.strip(),
+    )
+    db.add(drive)
+    db.commit()
+    db.refresh(drive)
+    students = db.query(StudentProfile).all()
+    return _serialize_drive(drive, students, db)

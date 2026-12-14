@@ -58,6 +58,38 @@ class EnrollmentOut(BaseModel):
     grade: str
 
 
+class NudgeOut(BaseModel):
+    id: int
+    student_id: int
+    message: str
+    sender_name: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class PlacementDriveCreate(BaseModel):
+    company: str
+    role: str
+    min_cgpa: float = Field(default=6.5, ge=0.0, le=10.0)
+    min_readiness: float = Field(default=50.0, ge=0.0, le=100.0)
+    required_skills: list[str] = []
+    package_lpa: str = "8 - 14 LPA"
+
+
+class PlacementDriveOut(BaseModel):
+    id: int
+    company: str
+    role: str
+    min_cgpa: float
+    min_readiness: float
+    required_skills: list[str]
+    package_lpa: str
+    eligible_count: int = 0
+    eligible_students: list[str] = []
+    created_at: datetime
+
+
 class StudentProfileOut(BaseModel):
     id: int
     user_id: int
@@ -74,6 +106,8 @@ class StudentProfileOut(BaseModel):
     participation_score: float
     interests: list[str]
     skills: list[str]
+    verified_skills: list[str] = []
+    github_username: Optional[str] = None
     target_career: Optional[str] = None
     resume_filename: Optional[str] = None
     resume_score: Optional[float] = None
@@ -83,6 +117,8 @@ class StudentProfileOut(BaseModel):
     interview_avg_score: Optional[float] = None
     readiness: Optional[ReadinessBreakdown] = None
     enrollments: list[EnrollmentOut] = []
+    nudges: list[NudgeOut] = []
+    eligible_drives: list[PlacementDriveOut] = []
 
 
 class StudentProfileUpdate(BaseModel):
@@ -256,8 +292,30 @@ class ResumeAnalysisResponse(BaseModel):
     experience: list[str]
     bullet_rewrites: list[BulletRewrite]
     summary_feedback: str
+    jd_match_pct: Optional[float] = None
+    jd_missing_skills: list[str] = []
     saved_to_profile: bool
     llm_used: str
+
+
+class SkillQuizQuestion(BaseModel):
+    index: int
+    question: str
+    options: list[str]
+
+
+class SkillQuizSubmit(BaseModel):
+    skill: str
+    answers: list[int]
+
+
+class GitHubSyncRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=100)
+
+
+class NudgeCreate(BaseModel):
+    student_id: int
+    message: str = Field(..., min_length=3, max_length=1000)
 
 
 # --- Module 5: Career Recommendation Engine ---

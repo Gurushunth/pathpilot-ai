@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from app.config import get_settings
 from app.database import Base, SessionLocal, engine
@@ -26,6 +27,14 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
+        # Lightweight migration for new columns on existing SQLite DBs
+        cols = [row[1] for row in db.execute(text("PRAGMA table_info(student_profiles)")).fetchall()]
+        if "verified_skills" not in cols:
+            db.execute(text("ALTER TABLE student_profiles ADD COLUMN verified_skills JSON DEFAULT '[]' NOT NULL"))
+        if "github_username" not in cols:
+            db.execute(text("ALTER TABLE student_profiles ADD COLUMN github_username VARCHAR(128)"))
+        db.commit()
+
         from scripts.seed import seed_database
 
         seed_database(db)

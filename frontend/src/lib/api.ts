@@ -29,6 +29,27 @@ export interface EnrollmentOut {
   grade: string;
 }
 
+export interface NudgeOut {
+  id: number;
+  student_id: number;
+  message: string;
+  sender_name: string;
+  created_at: string;
+}
+
+export interface PlacementDriveOut {
+  id: number;
+  company: string;
+  role: string;
+  min_cgpa: number;
+  min_readiness: number;
+  required_skills: string[];
+  package_lpa: string;
+  eligible_count: number;
+  eligible_students: string[];
+  created_at: string;
+}
+
 export interface StudentProfileOut {
   id: number;
   user_id: number;
@@ -45,6 +66,8 @@ export interface StudentProfileOut {
   participation_score: number;
   interests: string[];
   skills: string[];
+  verified_skills: string[];
+  github_username?: string | null;
   target_career?: string | null;
   resume_filename?: string | null;
   resume_score?: number | null;
@@ -54,6 +77,8 @@ export interface StudentProfileOut {
   interview_avg_score?: number | null;
   readiness?: ReadinessBreakdown | null;
   enrollments: EnrollmentOut[];
+  nudges: NudgeOut[];
+  eligible_drives: PlacementDriveOut[];
 }
 
 export function getStoredToken(): string | null {

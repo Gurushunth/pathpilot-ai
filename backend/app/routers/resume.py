@@ -37,11 +37,14 @@ def _save_resume_to_profile(
 async def analyze_resume(
     file: UploadFile = File(...),
     target_role: str = Form("AI / Machine Learning Engineer"),
+    job_description: str = Form(""),
     save_to_profile: bool = Form(True),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    analysis = await resume_service.analyze_upload(file=file, target_role=target_role)
+    analysis = await resume_service.analyze_upload(
+        file=file, target_role=target_role, job_description=job_description
+    )
     if save_to_profile:
         _save_resume_to_profile(analysis, target_role, current_user, db)
     return analysis
@@ -50,6 +53,7 @@ async def analyze_resume(
 @router.post("/analyze-sample", response_model=ResumeAnalysisResponse)
 def analyze_sample_resume(
     target_role: str = Form("AI / Machine Learning Engineer"),
+    job_description: str = Form(""),
     save_to_profile: bool = Form(True),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -61,6 +65,7 @@ def analyze_sample_resume(
         filename="sample_resume.docx",
         content=content,
         target_role=target_role,
+        job_description=job_description,
     )
     if save_to_profile:
         _save_resume_to_profile(analysis, target_role, current_user, db)

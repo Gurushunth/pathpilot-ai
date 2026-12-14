@@ -12,10 +12,12 @@ from app.auth import get_password_hash
 from app.database import Base, SessionLocal, engine
 from app.models import (
     AdmissionLead,
+    AdvisorNudge,
     Course,
     Enrollment,
     InterviewSession,
     LearningPath,
+    PlacementDrive,
     StudentProfile,
     User,
 )
@@ -339,6 +341,36 @@ def seed_database(db: Session) -> None:
     ]
     for ld in leads:
         db.add(ld)
+
+    # 6. Seed Placement Drives & Sample Advisor Nudge
+    db.add(
+        PlacementDrive(
+            company="NVIDIA India R&D",
+            role="AI / Machine Learning Engineer (Intern + PPO)",
+            min_cgpa=7.5,
+            min_readiness=40.0,
+            required_skills=["Python", "SQL", "PyTorch", "Machine Learning"],
+            package_lpa="18 - 28 LPA",
+        )
+    )
+    db.add(
+        PlacementDrive(
+            company="Razorpay",
+            role="Full-Stack Software Engineer",
+            min_cgpa=7.0,
+            min_readiness=35.0,
+            required_skills=["React", "TypeScript", "SQL", "REST API"],
+            package_lpa="14 - 22 LPA",
+        )
+    )
+    if len(created_profiles) >= 3:
+        db.add(
+            AdvisorNudge(
+                student_id=created_profiles[2].id,
+                message="Your attendance is below 65%. Please meet your faculty advisor this week to build a recovery plan.",
+                sender_name="Dr. Kavitha Rao (Dean & Admin)",
+            )
+        )
 
     db.commit()
     print("Seeded PathPilot AI database with 1 admin, 16 students, 8 courses, and sample leads.")

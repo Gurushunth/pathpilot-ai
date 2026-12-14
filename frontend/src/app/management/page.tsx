@@ -4,11 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  Bell,
   BookOpen,
+  Building2,
   Download,
   Loader2,
   Plus,
   Search,
+  Send,
   Trash2,
   Upload,
   Users,
@@ -63,6 +66,18 @@ interface LeadItem {
   status: string;
 }
 
+interface DriveItem {
+  id: number;
+  company: string;
+  role: string;
+  min_cgpa: number;
+  min_readiness: number;
+  required_skills: string[];
+  package_lpa: string;
+  eligible_count: number;
+  eligible_students: string[];
+}
+
 export default function ManagementPage() {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -71,11 +86,23 @@ export default function ManagementPage() {
   const [students, setStudents] = useState<StudentProfileOut[]>([]);
   const [courses, setCourses] = useState<CourseItem[]>([]);
   const [leads, setLeads] = useState<LeadItem[]>([]);
+  const [drives, setDrives] = useState<DriveItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [deptFilter, setDeptFilter] = useState("All");
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<"students" | "courses" | "leads">("students");
+  const [tab, setTab] = useState<"students" | "courses" | "leads" | "alerts" | "drives">("students");
+
+  // Placement drive form
+  const [dCompany, setDCompany] = useState("");
+  const [dRole, setDRole] = useState("");
+  const [dMinCgpa, setDMinCgpa] = useState("7.0");
+  const [dMinReadiness, setDMinReadiness] = useState("40");
+  const [dSkills, setDSkills] = useState("Python, SQL");
+  const [dPkg, setDPkg] = useState("12 - 20 LPA");
+
+  // Nudge messages by student id
+  const [nudgeText, setNudgeText] = useState<Record<number, string>>({});
 
   // Add student state
   const [newName, setNewName] = useState("");
@@ -102,16 +129,18 @@ export default function ManagementPage() {
       if (deptFilter !== "All") params.set("department", deptFilter);
       if (search.trim()) params.set("search", search.trim());
 
-      const [ov, st, co, ld] = await Promise.all([
+      const [ov, st, co, ld, dr] = await Promise.all([
         apiFetch<OverviewData>("/api/management/overview"),
         apiFetch<StudentProfileOut[]>(`/api/management/students?${params.toString()}`),
         apiFetch<CourseItem[]>("/api/management/courses"),
         apiFetch<LeadItem[]>("/api/admission/leads"),
+        apiFetch<DriveItem[]>("/api/management/drives"),
       ]);
       setOverview(ov);
       setStudents(st);
       setCourses(co);
       setLeads(ld);
+      setDrives(dr);
     } catch (err) {
       toast({
         title: "Failed to load management data",
@@ -229,6 +258,56 @@ export default function ManagementPage() {
     } finally {
       setImportingCsv(false);
       e.target.value = "";
+    }
+  };
+
+  const handleSendNudge = async (studentId: number, studentName: string) => {
+    const msg =
+      nudgeText[studentId]?.trim() ||
+      "Your academic risk indicator is elevated. Please schedule a 1-on-1 mentoring check-in this week.";
+    try {
+      await apiFetch("/api/management/nudge", {
+        method: "POST",
+        body: JSON.stringify({ student_id: studentId, message: msg }),
+      });
+      toast({
+        title: `Advisor nudge sent to ${studentName}`,
+        variant: "success",
+      });
+      setNudgeText((prev) => ({ ...prev, [studentId]: "" }));
+    } catch (err) {
+      toast({
+        title: "Failed to send nudge",
+        description: err instanceof Error ? err.message : "Error",
+        variant: "error",
+      });
+    }
+  };
+
+  const handleCreateDrive = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiFetch("/api/management/drives", {
+        method: "POST",
+        body: JSON.stringify({
+          company: dCompany,
+          role: dRole,
+          min_cgpa: Number(dMinCgpa),
+          min_readiness: Number(dMinReadiness),
+          required_skills: dSkills.split(",").map((s) => s.trim()).filter(Boolean),
+          package_lpa: dPkg,
+        }),
+      });
+      toast({ title: "Placement drive posted & matched!", variant: "success" });
+      setDCompany("");
+      setDRole("");
+      await loadAll();
+    } catch (err) {
+      toast({
+        title: "Could not create drive",
+        description: err instanceof Error ? err.message : "Error",
+        variant: "error",
+      });
     }
   };
 
@@ -388,13 +467,27 @@ export default function ManagementPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b pb-2">
+      <div className="flex flex-wrap gap-2 border-b pb-2">
         <Button
           size="sm"
           variant={tab === "students" ? "default" : "ghost"}
           onClick={() => setTab("students")}
         >
           Students ({students.length})
+        </Button>
+        <Button
+          size="sm"
+          variant={tab === "alerts" ? "default" : "ghost"}
+          onClick={() => setTab("alerts")}
+        >
+          At-Risk Alerts ({students.filter((s) => s.at_risk).length})
+        </Button>
+        <Button
+          size="sm"
+          variant={tab === "drives" ? "default" : "ghost"}
+          onClick={() => setTab("drives")}
+        >
+          Placement Drives ({drives.length})
         </Button>
         <Button
           size="sm"
@@ -561,6 +654,106 @@ export default function ManagementPage() {
               </table>
             </CardContent>
           </Card>
+        </div>
+      )}
+
+      {tab === "alerts" && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Bell className="h-4 w-4 text-amber-500" />
+              Early-Intervention At-Risk Queue
+            </CardTitle>
+            <CardDescription>
+              Students flagged At-Risk by attendance or ML performance models. Send an advisor nudge directly to their dashboard.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {students.filter((s) => s.at_risk).map((s) => (
+              <div key={s.id} className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-sm">{s.full_name} ({s.roll_number})</p>
+                    <p className="text-xs text-muted-foreground">
+                      {s.department} • CGPA {s.cgpa.toFixed(2)} • Attendance {s.attendance_pct}% • Internal {s.internal_marks}/100
+                    </p>
+                  </div>
+                  <Badge variant="destructive">At-Risk</Badge>
+                </div>
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Custom advisor message (or leave blank for default recovery nudge)..."
+                    value={nudgeText[s.id] || ""}
+                    onChange={(e) => setNudgeText((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                    className="h-9"
+                  />
+                  <Button size="sm" onClick={() => handleSendNudge(s.id, s.full_name)}>
+                    <Send className="h-3.5 w-3.5" />
+                    Send Nudge
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {tab === "drives" && (
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Building2 className="h-4 w-4 text-primary" />
+                Post Campus Placement Drive
+              </CardTitle>
+              <CardDescription>
+                Automatically matches eligible students by CGPA, Career Readiness Score, and Profile Skills.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleCreateDrive} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                <Input placeholder="Company (e.g. Atlassian)" required value={dCompany} onChange={(e) => setDCompany(e.target.value)} />
+                <Input placeholder="Role (e.g. Backend Engineer)" required value={dRole} onChange={(e) => setDRole(e.target.value)} />
+                <Input placeholder="Package (e.g. 16 - 24 LPA)" required value={dPkg} onChange={(e) => setDPkg(e.target.value)} />
+                <Input placeholder="Min CGPA" type="number" step="0.1" value={dMinCgpa} onChange={(e) => setDMinCgpa(e.target.value)} />
+                <Input placeholder="Min Readiness %" type="number" step="1" value={dMinReadiness} onChange={(e) => setDMinReadiness(e.target.value)} />
+                <Input placeholder="Skills (comma separated)" value={dSkills} onChange={(e) => setDSkills(e.target.value)} />
+                <Button type="submit" className="sm:col-span-2 lg:col-span-3">
+                  <Plus className="h-4 w-4" />
+                  Create & Match Drive
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {drives.map((d) => (
+              <Card key={d.id}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <CardTitle className="text-base">{d.company} — {d.role}</CardTitle>
+                      <CardDescription>
+                        Min CGPA {d.min_cgpa} • Min Readiness {d.min_readiness}% • {d.package_lpa}
+                      </CardDescription>
+                    </div>
+                    <Badge variant="success">{d.eligible_count} Eligible</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-2 text-xs">
+                  <div className="flex flex-wrap gap-1">
+                    {d.required_skills.map((s) => (
+                      <Badge key={s} variant="secondary">{s}</Badge>
+                    ))}
+                  </div>
+                  <p className="text-muted-foreground">
+                    <span className="font-semibold text-foreground">Matched Students: </span>
+                    {d.eligible_students.length > 0 ? d.eligible_students.join(", ") : "None yet"}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       )}
 
